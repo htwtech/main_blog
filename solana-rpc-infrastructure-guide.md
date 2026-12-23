@@ -1,6 +1,7 @@
 ---
 title: "Solana RPC Infrastructure Guide for Production dApps"
 slug: "solana-rpc-infrastructure-guide"
+canonical_url: "https://supanode.xyz/blog/solana-rpc-infrastructure-guide"
 date: "2026-05-28"
 description: "Learn how Solana RPC infrastructure works for production dApps, from RPC endpoints and nodes to public, shared, dedicated, and self-hosted setups."
 author: "Ilya Sekretarev"
