@@ -32,7 +32,7 @@ This page covers live order books only. For backtesting and archives, see our [H
 | Provider | Book data | Delivery | Billed by | Starts at | Trial |
 |---|---|---|---|---|---|
 | [QuickNode](https://www.quicknode.com/docs/hyperliquid/pricing) | L2 (100 levels), L2 diffs, L4, BBO | gRPC (listed feeds); WebSocket (separate stream) | Delivered MB | \$49/mo | Not for order book streams |
-| [Supanode](https://supanode.xyz/services/hyperliquid/websocket) | L2 (1,000 levels), L2 diffs, BBO; L4 on dedicated | WebSocket | Connections, flat price | \$149/mo | 24 hours, no card |
+| [Supanode](https://supanode.xyz/services/hyperliquid/websocket) | L2 (1,000 levels), L2 diffs, BBO, L4 (1 to 100 coins by plan, all coins on dedicated) | WebSocket | Flat price; limits on coins, wallets and connections | \$49/mo | 24 hours, no card |
 | [Dwellir](https://www.dwellir.com/docs/hyperliquid) | L2 (100 levels), L4, BBO | WebSocket, gRPC | Messages | \$199/mo add-on + plan from \$49/mo | Not stated |
 | [Hydromancer](https://hydromancer.xyz/pricing) | L2, L2 diffs, L4, BBO | WebSocket, REST | Number of books | \$300/mo | Not stated |
 | [CoinAPI](https://www.coinapi.io/products/hyperliquid) | L4 with owner addresses | WebSocket | Not public | On request | Not public |
@@ -54,7 +54,7 @@ Server-side filtering and the choice of snapshot or diff streams in one API can 
 
 ### Supanode
 
-Supanode serves L2 books up to 1,000 levels per side from a node in Tokyo (Equinix TY6), with `l2Diff` and `bbo` streams alongside full books. Shared plans have a fixed monthly price with no message or byte counters: Starter costs \$149/month with 5 connections, and Pro costs \$299/month with 30. Dedicated L2 starts at \$1,000/month and dedicated L4 at \$1,500/month, with no connection limit. Shared plans don't include L4, trades or historical data.
+Supanode serves L2 books up to 1,000 levels per side from a node in Tokyo (Equinix), with `l2Diff` and `bbo` streams alongside full books. Shared plans have a fixed monthly price with no message or byte counters: Single costs \$49/month for 1 coin with 3 to 5 connections, Starter costs \$149/month for 15 coins with 50 connections, and Pro costs \$499/month for all markets with 200 connections. L4 covers 1 coin on Single, 15 on Starter and 100 on Pro, and trades are included on every plan. Dedicated starts at \$1,199/month with no connection limit. Historical data is a separate product, the Hyperliquid Historical Indexer.
 
 Our team's data shows the book updating every block, roughly every 60–70 ms. That is the refresh interval. End-to-end delivery time is a separate measurement.
 
@@ -108,7 +108,7 @@ Before choosing, check:
 
 1. How many levels the strategy actually reads.
 2. Whether the bot needs full snapshots or can maintain a book from diffs.
-3. The plan's limit on upstream streams, connections or books, and how many markets each one carries. Build allows 5 concurrent streams, Supanode Starter 5 connections, and Hydromancer Starter 10 order books.
+3. The plan's limit on upstream streams, connections or books, and how many markets each one carries. Build allows 5 concurrent streams, Supanode Starter 15 coins and 50 connections, and Hydromancer Starter 10 order books.
 4. The unit the bill follows, and how it grows as you add markets.
 
 Connection and reconnect logic is covered in our [Hyperliquid WebSocket API guide](/blog/hyperliquid-websocket-api).
@@ -123,7 +123,7 @@ With internal consumers sharing one upstream feed, the cost depends on how the p
 
 L4 carries individual resting orders with IDs and owners. It supports queue-position estimates, order lifecycle analysis and tracking specific makers. For strategies that use only aggregated price-level depth, an order-level feed adds reconstruction work and bandwidth without changing the strategy's inputs.
 
-Published dedicated options start at \$1,500/month for Supanode L4 and \$4,000/month for a Dwellir cluster, which includes unmetered order books and gRPC. Shared L4 is available from QuickNode and Dwellir with metered usage, and from Hydromancer within its book-count limits.
+Published dedicated options start at \$1,199/month for Supanode and \$4,000/month for a Dwellir cluster, which includes unmetered order books and gRPC. Shared L4 is available from QuickNode and Dwellir with metered usage, from Hydromancer within its book-count limits, and from Supanode within its plan limits of 1, 15 or 100 coins.
 
 For the structure behind L2 and L4 data, see [how Hyperliquid's on-chain order book works](/blog/hyperliquid-on-chain-order-book).
 
@@ -140,7 +140,7 @@ Consider an application streaming five L2 markets continuously for 30 days (2,59
 
 At this message volume, Growth's larger credit allowance more than offsets its higher base price.
 
-**Supanode.** Starter costs \$149/month with no usage charges. Its limit counts connections rather than markets, so five markets fit even if each one runs on a separate connection.
+**Supanode.** Starter costs \$149/month with no usage charges. It covers 15 coins and 50 connections, so five markets fit even if each one runs on a separate connection.
 
 **Hydromancer.** Five L2 books fit within Starter's 10-book limit, so the plan costs \$300/month.
 
@@ -164,7 +164,7 @@ If one feed will back up another, put both through the same recovery test. The [
 
 ## Which Hyperliquid market data provider fits your setup?
 
-Estimating the monthly bill takes a measured message rate for Dwellir, delivered bandwidth for QuickNode, stream-minutes and data volume for Bitquery, and connection or book counts for Supanode and Hydromancer. CoinAPI prices its feed on request. The totals in the five-market example show how these billing models respond to the same load; they aren't prices for identical services, since depth and data differ between providers.
+Estimating the monthly bill takes a measured message rate for Dwellir, delivered bandwidth for QuickNode, stream-minutes and data volume for Bitquery, coin and connection limits for Supanode, and book counts for Hydromancer. CoinAPI prices its feed on request. The totals in the five-market example show how these billing models respond to the same load; they aren't prices for identical services, since depth and data differ between providers.
 
 If your workload needs deep L2 data, diff delivery and predictable monthly pricing, Supanode's 24-hour trial lets you test feed performance and traffic on your own markets.
 
